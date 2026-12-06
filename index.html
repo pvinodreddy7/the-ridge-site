@@ -164,6 +164,7 @@ button,input,select,textarea{font:inherit}
 .pz button#pz-reset{font-size:13px} .pz button:disabled{opacity:.45;cursor:default} .pz button:not(:disabled):hover{border-color:var(--ink)}
 .pz-hint{font-size:12.5px;color:var(--muted);margin-top:8px}
 @media (max-width:560px){ .pz{position:static;padding:8px;gap:8px;border-bottom:1px solid var(--line);background:var(--surface)} .pz button{flex:1 1 0;box-shadow:none;height:42px} }
+.pl-ar-edge{fill:none;stroke:var(--plot-line);stroke-width:18.4;stroke-linejoin:round;stroke-linecap:butt} .pl-ar{fill:none;stroke:var(--road);stroke-width:16;stroke-linejoin:round} .pl-ar-mid{fill:none;stroke:var(--surface);stroke-width:1.2;stroke-dasharray:7 6;stroke-linejoin:round} .pl-ar-head{fill:var(--plot-line)} .pl-arl{font-family:var(--f-mono);font-size:7.6px;letter-spacing:.14em;fill:var(--muted)}
 .pl-tsh{fill:#000;opacity:.13} .pl-tree.b{fill:var(--tree-2)} .pl-thi{fill:#fff;opacity:.2}
 .pl-leader{stroke:var(--ink);stroke-width:.8;fill:none;opacity:.7} .pl-ldot{fill:var(--ink)}
 .pl-pill{fill:var(--ink)} .pl-pt{font-family:var(--f-mono);font-size:8px;fill:var(--surface);letter-spacing:.02em}
@@ -776,6 +777,10 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',b===on?'tru
     <filter id="lift" x="-5%" y="-8%" width="110%" height="120%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity=".16"/></filter>
   </defs>`);
   add('rect',{x:-600,y:-600,width:2400,height:1800,fill:'var(--paper)'}); add('rect',{x:-600,y:-600,width:2400,height:1800,fill:'url(#pgrid)'});
+  // approach road: runs east from the gate, then turns north
+  const AR=`M${P.gate.x1-2} ${P.gate.y}H1128V150`;
+  add('path',{d:AR,class:'pl-ar-edge'}); add('path',{d:AR,class:'pl-ar'}); add('path',{d:AR,class:'pl-ar-mid'});
+  add('path',{d:'M1128 139l-7 12h14z',class:'pl-ar-head'});
   add('polygon',{points:pts(P.site[0]),class:'pl-road',filter:'url(#lift)'});
   layer(P.util,'pl-util'); layer(P.open,'pl-open'); layer(P.park,'pl-park'); layer(P.amen,'pl-amen');
   const G=P.gate; add('rect',{x:G.x0,y:G.y-G.h/2,width:G.x1-G.x0+1,height:G.h,class:'pl-gate-road'});
@@ -813,7 +818,8 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',b===on?'tru
   const zone=(x,y,a,b)=>{ add('text',{x:x,y:y,class:'pl-zone'},a,hi); add('text',{x:x,y:y+12,class:'pl-zsub'},b,hi) };
   zone(34,58,'WEST CLUSTER',nW+' plots'); zone(652,150,'EAST CLUSTER',nE+' plots');
   pill(522,178,'Central park',408,243); pill(1066,432,'Linear park',952,402); pill(1004,172,'Amenity space',1000,214);
-  pill(G.x1+22,G.y,'Entrance · arch + security',undefined,undefined,'start'); pill(300,478,'Play area',272,358);
+  pill(G.x1+10,G.y+26,'Entrance · arch + security',G.x1,G.y+9,'start'); pill(300,478,'Play area',272,358);
+  add('text',{x:1046,y:G.y-12,'text-anchor':'middle',class:'pl-arl'},'APPROACH ROAD',hi);
   // title block
   add('rect',{x:884,y:34,width:258,height:104,rx:10,class:'pl-tb'},undefined,hi);
   add('text',{x:900,y:60,class:'pl-tb1'},'THE RIDGE',hi); add('text',{x:900,y:74,class:'pl-tb2'},'MASTER PLAN · CONCEPT LAYOUT',hi);
@@ -824,8 +830,7 @@ const press=(btns,on)=>btns.forEach(b=>b.setAttribute('aria-pressed',b===on?'tru
   const sx=300,sy=515,u=94.8; add('rect',{x:sx,y:sy-3,width:u,height:4,class:'pl-sc1'},undefined,hi); add('rect',{x:sx+u,y:sy-3,width:u,height:4,class:'pl-sc2'},undefined,hi);
   [['0',0],['50 m',u],['100 m',2*u]].forEach(([t,d])=>add('text',{x:sx+d,y:sy-7,'text-anchor':'middle',class:'pl-tb2'},t,hi));
   // ---- labels for a small view (phones, before zooming in)
-  [[150,66,'WEST · '+nW+' plots'],[770,160,'EAST · '+nE+' plots'],[1062,352,'ENTRANCE']].forEach(([x,y,t])=>add('text',{x:x,y:y,'text-anchor':'middle',class:'pl-big'},t,lo));
-  add('path',{d:'M1004 344h-22m8-7l-8 7 8 7',class:'pl-bigl'},undefined,lo);
+  [[150,66,'WEST · '+nW+' plots'],[770,160,'EAST · '+nE+' plots'],[1040,392,'ENTRANCE']].forEach(([x,y,t])=>add('text',{x:x,y:y,'text-anchor':'middle',class:'pl-big'},t,lo));
 
   // ---- zoom and pan (buttons, drag, pinch, double tap)
   const B={x:0,y:22,w:1160,h:505}; let V={...B};
